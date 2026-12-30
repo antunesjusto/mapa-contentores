@@ -34,6 +34,6 @@ Os 4 locais iniciais vêm de fotos de 8 de setembro de 2024, que cobrem cerca de
 
 ## Fontes e licenças
 
-- Mapa e ruas (`dados/ruas.json`): © colaboradores do OpenStreetMap, [ODbL](https://www.openstreetmap.org/copyright).
+- Mapa e ruas (`dados/ruas.json`): © colaboradores do OpenStreetMap, [ODbL](https://www.openstreetmap.org/copyright). Nome corrigido por conhecimento local: Rua Dom António Barroso (no OpenStreetMap, parte está como Rua da Giesta e parte sem nome).
 - Fotos (`fotos/`): Mapillary, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), recortadas e a primeira aclarada. Originais: [1](https://www.mapillary.com/app/?pKey=1573711006858468&focus=photo), [2](https://www.mapillary.com/app/?pKey=804994581707905&focus=photo), [3](https://www.mapillary.com/app/?pKey=1272819183707149&focus=photo), [4](https://www.mapillary.com/app/?pKey=1285061805812037&focus=photo).
 - [Leaflet](https://leafletjs.com) 1.9.4 (`lib/`): BSD-2-Clause.
