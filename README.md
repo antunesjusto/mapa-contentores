@@ -7,7 +7,7 @@ Aplicação web com a localização dos contentores de lixo indiferenciado da Un
 ## O que faz
 
 - Mostra cada local com o número de contentores, foto e coordenadas.
-- Mostra a tua posição por GPS e abre as direções até ao contentor.
+- Mostra a tua posição por GPS e abre as direções até ao contentor no Apple Maps ou no Google Maps.
 - Permite adicionar, editar, mover e apagar locais.
 - Procura ruas e mostra as que ainda não têm fotos.
 - Exporta a lista.

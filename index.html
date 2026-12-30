@@ -88,7 +88,8 @@ function painel(){
     mostra(h('button',{onclick:()=>{ver={t:'lista'};tudo()}},'Voltar à lista'),h('h2',{},i.nome),h('p',{},conta(i)[0].toUpperCase()+conta(i).slice(1)),
     /^[1-4]$/.test(i.foto||'')?h('figure',{style:'margin:0'},h('img',{src:'fotos/foto'+i.foto+'.jpg',alt:'Contentores em '+i.nome}),h('figcaption',{class:'m'},'Foto: Mapillary, CC BY-SA 4.0, 8 set. 2024 (recortada)')):null,
     i.nota?h('p',{},i.nota):null,h('p',{class:'m'},co(i)),
-    h('div',{class:'row'},h('a',{class:'b go',href:'https://www.google.com/maps/dir/?api=1&destination='+q,target:'_blank',rel:'noopener'},'Ir até lá'),h('a',{class:'b',href:`https://www.openstreetmap.org/?mlat=${i.lat}&mlon=${i.lon}#map=19/${i.lat}/${i.lon}`,target:'_blank',rel:'noopener'},'Abrir no OpenStreetMap')),
+    h('div',{class:'row'},h('a',{class:'b go',href:'https://maps.apple.com/?daddr='+q+'&dirflg=d',target:'_blank',rel:'noopener'},'Ir com Apple Maps'),h('a',{class:'b go',href:'https://www.google.com/maps/dir/?api=1&destination='+q,target:'_blank',rel:'noopener'},'Ir com Google Maps')),
+    h('div',{class:'row'},h('a',{class:'b',href:'https://maps.apple.com/?ll='+q+'&q='+encodeURIComponent(i.nome),target:'_blank',rel:'noopener'},'Ver no Apple Maps'),h('a',{class:'b',href:`https://www.openstreetmap.org/?mlat=${i.lat}&mlon=${i.lon}#map=19/${i.lat}/${i.lon}`,target:'_blank',rel:'noopener'},'Ver no OpenStreetMap')),
     h('div',{class:'row'},h('button',{onclick:()=>copiar(co(i),'Coordenadas copiadas')},'Copiar coordenadas'),h('button',{onclick:()=>form(i)},'Editar'),h('button',{onclick:()=>{mover=i;foca(i,18);mirar()}},'Mover'),h('button',{class:'del',onclick:()=>apagar(i)},'Apagar')));return}
   ver={t:'lista'};
   mostra(h('button',{class:'go',onclick:()=>{mover=null;if(map.getZoom()<16)map.setZoom(16);mirar()}},'Adicionar contentor'),
