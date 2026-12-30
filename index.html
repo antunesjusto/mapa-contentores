@@ -96,6 +96,7 @@ function painel(){
     falha?h('p',{},falha):!pronto?h('p',{},'A abrir os contentores…'):itens.length?h('ol',{},...itens.map(i=>h('li',{},h('button',{onclick:()=>abrir(i.id)},h('span',{class:'n'},i.qtd+(i.min?'+':'')),h('span',{},i.nome,h('small',{},i.nota||co(i))))))):h('p',{},'Carrega em Adicionar contentor para marcar o primeiro.'),
     h('label',{class:'c'},Object.assign(h('input',{type:'checkbox',id:'pf',onchange:e=>{pfOn=e.target.checked;pfOn?pf.addTo(map):pf.remove()}}),{checked:pfOn}),'Mostrar a vermelho as ruas ainda sem fotos'),
     itens.length?h('button',{onclick:()=>copiar('nome;contentores;latitude;longitude;nota\n'+itens.map(i=>[i.nome,(i.min?'>=':'')+i.qtd,i.lat,i.lon,i.nota||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),'Lista copiada. Podes colar no Excel.')},'Copiar lista'):null,
+    h('a',{class:'b',href:'percursos.html'},'Percursos para fotografar'),
     h('button',{onclick:()=>{baixar('contentores.json',JSON.stringify(itens,null,2)+'\n','application/json');msg('Ficheiro contentores.json descarregado')}},'Descarregar lista (JSON)'),
     muda()?h('p',{class:'m'},'Tens '+muda()+(muda()===1?' alteração guardada':' alterações guardadas')+' só neste aparelho. Para as publicar, descarrega a lista e substitui dados/contentores.json no GitHub.'):null,
     h('p',{class:'m'},'Contentores de lixo indiferenciado. A reciclagem não está incluída.'));

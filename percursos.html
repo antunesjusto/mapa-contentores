@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Percursos para fotografar</title>
+<meta name="description" content="Percursos por etapas para fotografar com o Mapillary as ruas de Carreira e Fonte Coberta, com links para o Apple Maps.">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181a);--ink:light-dark(#16191b,#f1f0ea);--mut:light-dark(#555d61,#a9b0b3);--line:light-dark(#d5d8d6,#363c40);--top:#1f2426;--sig:#ffd100}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,"Segoe UI",Arial,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px;overflow:hidden}
+header{grid-column:1/-1;background:var(--top);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+h1{font-size:22px;font-weight:800;line-height:1.1;margin:0;flex:1}header a{color:var(--sig);font-weight:600;padding:10px 0}
+#mw{position:relative}#map{position:absolute;inset:0;background:#eee9df;font:inherit}
+aside{border-left:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:20px;margin:0;line-height:1.2}h3{font-size:17px;margin:0}p,ol{margin:0}ol{padding-left:22px}li+li{margin-top:6px}
+button,a.b{font:inherit;font-weight:600;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 12px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+a.go{background:var(--sig);border-color:var(--sig);color:#16191b}
+:focus-visible{outline:3px solid #2f7fe0;outline-offset:2px}
+.et{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.et button{flex-direction:column;line-height:1.2;padding:6px 2px}.et small{font-weight:400}
+.et [aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--sig);box-shadow:0 0 0 1px var(--sig)}
+section{border:1px solid var(--line);border-left:7px solid var(--c);border-radius:6px;padding:12px;display:grid;gap:8px}
+.m{color:var(--mut);font-size:14px}label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}label input{width:22px;height:22px;accent-color:#c8261b}
+.p{background:var(--c);color:#fff;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:0 1px 3px #0008}
+.s svg{display:block;transform:rotate(var(--a))}
+.eu{background:#1f6feb;border:3px solid #fff;border-radius:50%;box-shadow:0 0 5px #0008}
+#gps{position:absolute;z-index:850;right:12px;top:12px}
+#msg{position:absolute;z-index:900;left:50%;bottom:34px;transform:translateX(-50%);background:var(--top);color:#fff;padding:8px 14px;border-radius:6px;width:max-content;max-width:92%}
+[hidden]{display:none!important}
+.leaflet-control-attribution{font-size:13px!important;background:var(--bg)!important;color:var(--ink)}.leaflet-control-attribution a{color:light-dark(#0b5f91,#7cc0ea)}
+.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;background:var(--bg);color:var(--ink)}
+@media(max-width:760px){body{grid-template:auto minmax(0,1fr) minmax(0,52%)/minmax(0,1fr)}aside{border:0;border-top:1px solid var(--line)}h1{font-size:19px}header{padding:4px 12px}}
+</style></head><body>
+<header><h1>Percursos para fotografar</h1><a href="./">Mapa dos contentores</a></header>
+<div id="mw"><div id="map"></div><button id="gps" aria-pressed="false">Onde estou</button><div id="msg" role="status" hidden></div></div>
+<aside><div class="et" id="et" role="group" aria-label="Etapas"></div><div id="pt" style="display:grid;gap:12px"><p>A abrir os percursos…</p></div>
+<h2>Como fazer</h2>
+<ol><li>Toca em <b>Ir para o início</b> e conduz até lá.</li><li>Toca em <b>Seguir no Apple Maps</b> e inicia a navegação.</li><li>Abre o Mapillary, começa a captura e deixa-o no ecrã. Segue as indicações por voz ou no CarPlay.</li><li>No fim da parte, marca <b>Feita</b> e passa à seguinte.</li></ol>
+<p class="m">Precisa de iOS 18.4 ou mais recente. Prepara tudo com o carro parado. Se uma rua estiver fechada ou for privada, não entres: segue para a paragem seguinte.</p></aside>
+<script src="lib/leaflet.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,COR=['#c8261b','#1d4ed8'],CH='mapa-contentores-percursos-v1';
+const h=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k.startsWith('on')?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c.filter(x=>x!=null));return e};
+let R=[],at=0,feito={};try{feito=JSON.parse(localStorage.getItem(CH))||{}}catch{}
+const map=L.map('map',{zoomControl:false,minZoom:12,maxZoom:20}).setView([41.4835,-8.554],14);L.control.zoom({zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map);map.attributionControl.setPrefix(false);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>'}).addTo(map);
+const cam=L.layerGroup().addTo(map);let tm;const msg=t=>{clearTimeout(tm);$('msg').textContent=t;$('msg').hidden=false;tm=setTimeout(()=>$('msg').hidden=true,4500)};
+const c=p=>p[0]+','+p[1];
+// Paragens repetidas por ordem; sem "source", o Apple Maps parte da posição atual.
+const seguir=p=>'https://maps.apple.com/directions?destination='+c(p.paragens.at(-1))+p.paragens.slice(1,-1).map(x=>'&waypoint='+c(x)).join('')+'&mode=driving';
+const inicio=p=>'https://maps.apple.com/directions?destination='+c(p.paragens[0])+'&mode=driving';
+const nome=(e,j)=>`Etapa ${e+1}, parte ${j+1}`;
+function etapas(){$('et').replaceChildren(...R.map((e,i)=>{const n=e.partes.filter((_,j)=>feito[i+'-'+j]).length;return h('button',{'aria-pressed':String(i===at),onclick:()=>{at=i;mostrar(true)}},'Etapa '+(i+1),h('small',{},n===2?'feita':n?'1 de 2 feita':e.km.toLocaleString('pt-PT',{minimumFractionDigits:1})+' km'))}))}
+function setas(l,cor){let s=120;for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i],L1=map.distance(a,b);while(s<L1){const t=s/L1,g=Math.atan2((b[1]-a[1])*83400,(b[0]-a[0])*111200)*180/Math.PI;
+  L.marker([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],{interactive:false,keyboard:false,icon:L.divIcon({className:'s',iconSize:[16,16],html:`<svg width="16" height="16" viewBox="0 0 16 16" style="--a:${g.toFixed(0)}deg"><path d="M8 1 14 14 8 11 2 14Z" fill="${cor}" stroke="#fff" stroke-width="1.500"/></svg>`})}).addTo(cam);s+=260}s-=L1}}
+function mostrar(enq){etapas();cam.clearLayers();const e=R[at];
+  e.partes.forEach((p,j)=>{L.polyline(p.linha,{color:'#fff',weight:9,opacity:.8,interactive:false}).addTo(cam);L.polyline(p.linha,{color:COR[j],weight:5,opacity:.85,interactive:false}).addTo(cam)});
+  e.partes.forEach((p,j)=>{setas(p.linha,COR[j]);p.paragens.forEach((q,k)=>{if(j&&!k)return;const ini=!j&&!k,z=ini?30:24;L.marker(q,{title:ini?'Início':'Paragem '+k,zIndexOffset:ini?2000:500,icon:L.divIcon({className:'',iconSize:[z,z],html:`<div class="p" style="--c:${ini?'#15803d':COR[j]};width:${z}px;height:${z}px">${ini?'I':k}</div>`})}).addTo(cam)})});
+  if(enq)map.fitBounds(L.latLngBounds(e.partes.flatMap(p=>p.linha)),{padding:[25,25],animate:!RM});
+  $('pt').replaceChildren(...e.partes.map((p,j)=>{const k=at+'-'+j,x=h('input',{type:'checkbox',onchange:ev=>{feito[k]=ev.target.checked;try{localStorage.setItem(CH,JSON.stringify(feito))}catch{msg('Não ficou guardado: o browser não deixou.')}etapas()}});x.checked=!!feito[k];
+    return h('section',{style:'--c:'+COR[j]},h('h3',{},nome(at,j)),h('p',{class:'m'},`${p.km.toLocaleString('pt-PT',{minimumFractionDigits:1})} km, ${p.paragens.length-1} paragens, a ${j?'azul':'vermelho'} no mapa`),h('a',{class:'b',href:inicio(p)},'Ir para o início'),h('a',{class:'b go',href:seguir(p)},'Seguir no Apple Maps'),h('label',{},x,'Feita'))}))}
+let vig=null,eu=null;const parar=()=>{navigator.geolocation.clearWatch(vig);vig=null;eu?.remove();eu=null;$('gps').textContent='Onde estou';$('gps').setAttribute('aria-pressed','false')};
+$('gps').onclick=()=>{if(vig!==null)return parar();if(!navigator.geolocation)return msg('Este browser não tem GPS.');$('gps').textContent='A procurar…';$('gps').setAttribute('aria-pressed','true');let um=true;
+  vig=navigator.geolocation.watchPosition(p=>{const q=[p.coords.latitude,p.coords.longitude];eu??=L.marker(q,{interactive:false,zIndexOffset:3000,icon:L.divIcon({className:'eu',iconSize:[20,20]})}).addTo(map);eu.setLatLng(q);$('gps').textContent='Desligar GPS';if(um){um=false;map.setView(q,17,{animate:!RM})}},e=>{parar();msg(e.code===1?'Autoriza a localização no browser para usar o GPS.':'Não foi possível obter a tua posição.')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})};
+fetch('dados/percursos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{R=j;const i=R.findIndex((e,i)=>e.partes.some((_,k)=>!feito[i+'-'+k]));at=i<0?0:i;mostrar(true)}).catch(()=>$('pt').replaceChildren(h('p',{},'Não foi possível abrir os percursos. Recarrega a página.')));
+}
+</script></body></html>
