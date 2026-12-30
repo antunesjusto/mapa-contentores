@@ -67,6 +67,7 @@ map.attributionControl.setPrefix(false);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>'}).addTo(map);
 const pf=L.layerGroup(),hit=L.layerGroup().addTo(map);
 let tm;function msg(t,b,f){const m=$('msg');clearTimeout(tm);m.replaceChildren(h('span',{},t));if(b)m.append(h('button',{onclick:()=>{m.hidden=true;f()}},b));m.hidden=false;tm=setTimeout(()=>m.hidden=true,b?9000:4500)}
+const mostra=(...c)=>lado.replaceChildren(...c.filter(x=>x!=null));
 const plural=n=>n+(n===1?' contentor':' contentores');
 const conta=i=>(i.min?'pelo menos ':'')+plural(i.qtd);
 const pin=(i,on)=>L.divIcon({className:'pin'+(on?' on':''),iconSize:[40,48],iconAnchor:[20,47],html:`<svg width="40" height="48" viewBox="0 0 40 48"><path d="M20 47 12 37H28Z" fill="#1f2426"/><path d="M5 12H35L32 38H8Z" fill="#1f2426" stroke="#ffd100" stroke-width="2.5" stroke-linejoin="round"/><path d="M2 6.500 38 4V11H2Z" fill="#ffd100" stroke="#1f2426" stroke-width="1.500"/><text x="20" y="31" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="Overpass,Arial">${Number(i.qtd)||1}${i.min?'+':''}</text></svg>`});
@@ -84,13 +85,13 @@ function painel(){
   if(ver.t==='form')return;
   const i=ver.t==='ver'&&itens.find(x=>x.id===ver.id);
   if(i){const q=i.lat+','+i.lon;
-    lado.replaceChildren(h('button',{onclick:()=>{ver={t:'lista'};tudo()}},'Voltar à lista'),h('h2',{},i.nome),h('p',{},conta(i)[0].toUpperCase()+conta(i).slice(1)),
+    mostra(h('button',{onclick:()=>{ver={t:'lista'};tudo()}},'Voltar à lista'),h('h2',{},i.nome),h('p',{},conta(i)[0].toUpperCase()+conta(i).slice(1)),
     /^[1-4]$/.test(i.foto||'')?h('figure',{style:'margin:0'},h('img',{src:'fotos/foto'+i.foto+'.jpg',alt:'Contentores em '+i.nome}),h('figcaption',{class:'m'},'Foto: Mapillary, CC BY-SA 4.0, 8 set. 2024 (recortada)')):null,
     i.nota?h('p',{},i.nota):null,h('p',{class:'m'},co(i)),
     h('div',{class:'row'},h('a',{class:'b go',href:'https://www.google.com/maps/dir/?api=1&destination='+q,target:'_blank',rel:'noopener'},'Ir até lá'),h('a',{class:'b',href:`https://www.openstreetmap.org/?mlat=${i.lat}&mlon=${i.lon}#map=19/${i.lat}/${i.lon}`,target:'_blank',rel:'noopener'},'Abrir no OpenStreetMap')),
     h('div',{class:'row'},h('button',{onclick:()=>copiar(co(i),'Coordenadas copiadas')},'Copiar coordenadas'),h('button',{onclick:()=>form(i)},'Editar'),h('button',{onclick:()=>{mover=i;foca(i,18);mirar()}},'Mover'),h('button',{class:'del',onclick:()=>apagar(i)},'Apagar')));return}
   ver={t:'lista'};
-  lado.replaceChildren(h('button',{class:'go',onclick:()=>{mover=null;if(map.getZoom()<16)map.setZoom(16);mirar()}},'Adicionar contentor'),
+  mostra(h('button',{class:'go',onclick:()=>{mover=null;if(map.getZoom()<16)map.setZoom(16);mirar()}},'Adicionar contentor'),
     falha?h('p',{},falha):!pronto?h('p',{},'A abrir os contentores…'):itens.length?h('ol',{},...itens.map(i=>h('li',{},h('button',{onclick:()=>abrir(i.id)},h('span',{class:'n'},i.qtd+(i.min?'+':'')),h('span',{},i.nome,h('small',{},i.nota||co(i))))))):h('p',{},'Carrega em Adicionar contentor para marcar o primeiro.'),
     h('label',{class:'c'},Object.assign(h('input',{type:'checkbox',id:'pf',onchange:e=>{pfOn=e.target.checked;pfOn?pf.addTo(map):pf.remove()}}),{checked:pfOn}),'Mostrar a vermelho as ruas ainda sem fotos'),
     itens.length?h('button',{onclick:()=>copiar('nome;contentores;latitude;longitude;nota\n'+itens.map(i=>[i.nome,(i.min?'>=':'')+i.qtd,i.lat,i.lon,i.nota||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),'Lista copiada. Podes colar no Excel.')},'Copiar lista'):null,
@@ -107,7 +108,7 @@ function perto(p){let b=60,n='';const kx=83400,ky=111200;for(const[nm,c]of linha
 const ler=()=>{const m=$('f-co').value.match(/(-?\d+[.]\d+)\s*[,; ]\s*(-?\d+[.]\d+)/);return m&&{lat:+m[1],lon:+m[2]}};
 function form(i){ver={t:'form',i,id:i.id};pintar();
   const er=h('p',{class:'del',role:'alert'});
-  lado.replaceChildren(h('h2',{},i.id?'Editar local':'Novo local'),h('form',{style:'display:grid;gap:12px',onsubmit:async e=>{e.preventDefault();const p=ler(),q=+$('f-q').value,n=$('f-n').value.trim();
+  mostra(h('h2',{},i.id?'Editar local':'Novo local'),h('form',{style:'display:grid;gap:12px',onsubmit:async e=>{e.preventDefault();const p=ler(),q=+$('f-q').value,n=$('f-n').value.trim();
       if(!n)return er.textContent='Escreve um nome para o local.';if(!(q>=1&&q<=50&&q%1===0))return er.textContent='O número de contentores tem de ser entre 1 e 50.';
       if(!p||p.lat<41.458||p.lat>41.508||p.lon<-8.585||p.lon>-8.523)return er.textContent='As coordenadas têm de ficar dentro do mapa, por exemplo 41.47721, -8.56174.';
       const{id,...r}=i;await gravar({...r,id,...p,nome:n,qtd:q,min:$('f-m').checked,nota:$('f-t').value.trim()},'Guardado')}},
