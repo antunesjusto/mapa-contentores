@@ -1,0 +1,46 @@
+[
+  {
+    "id": "p1",
+    "nome": "Parque de estacionamento junto às moradias em banda",
+    "lat": 41.47474,
+    "lon": -8.55676,
+    "qtd": 2,
+    "min": true,
+    "foto": "1",
+    "nota": "Zona à sombra na foto: número por confirmar. Os três contentores grandes ao lado são de reciclagem.",
+    "criado": 1
+  },
+  {
+    "id": "p2",
+    "nome": "Junto ao posto de transformação",
+    "lat": 41.4758,
+    "lon": -8.55788,
+    "qtd": 1,
+    "min": false,
+    "foto": "2",
+    "nota": "Na foto estava cheio, com a tampa aberta.",
+    "criado": 2
+  },
+  {
+    "id": "p3",
+    "nome": "Junto à placa Quinta de Tamariz",
+    "lat": 41.47721,
+    "lon": -8.56174,
+    "qtd": 2,
+    "min": false,
+    "foto": "3",
+    "nota": "Na foto tinham as tampas abertas.",
+    "criado": 3
+  },
+  {
+    "id": "p4",
+    "nome": "Em frente aos pavilhões industriais",
+    "lat": 41.47656,
+    "lon": -8.56403,
+    "qtd": 1,
+    "min": false,
+    "foto": "4",
+    "nota": "",
+    "criado": 4
+  }
+]

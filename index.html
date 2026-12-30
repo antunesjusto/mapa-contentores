@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa dos contentores</title>
+<meta name="description" content="Mapa interativo dos contentores do lixo de Carreira e Fonte Coberta, em Barcelos, sobre o OpenStreetMap. Mostra cada local com número de contentores, foto e coordenadas, e permite procurar ruas, acrescentar, editar, mover e apagar locais e copiar a lista. Mapa a ecrã inteiro com lista ao lado.">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181a);--ink:light-dark(#16191b,#f1f0ea);--mut:light-dark(#555d61,#a9b0b3);--line:light-dark(#d5d8d6,#363c40);
+--top:#1f2426;--sig:#ffd100;--red:light-dark(#c8261b,#ff7a6b)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,"Segoe UI",Arial,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 360px;overflow:hidden}
+header{grid-column:1/-1;background:var(--top);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
+h1{font-size:22px;font-weight:800;line-height:1.1;margin:0}
+header p{margin:0;font-size:15px;color:#dfe2e0;flex:1}
+header form{display:flex;gap:8px;flex:0 1 300px}
+input,textarea,button,a.b{font:inherit;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 12px;min-height:44px}
+input,textarea{width:100%}
+button,a.b{cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.go,a.b.go{background:var(--sig);border-color:var(--sig);color:#16191b}
+.del{color:var(--red)}
+:focus-visible{outline:3px solid #2f7fe0;outline-offset:2px}
+#mw{position:relative}#map{position:absolute;inset:0;background:#eee9df;font:inherit}
+aside{border-left:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+aside h2{font-size:20px;margin:0;line-height:1.2}aside p{margin:0}
+ol{list-style:none;margin:0;padding:0}
+li button{width:100%;justify-content:flex-start;gap:12px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px;font-weight:600}
+li small,.m{color:var(--mut);font-weight:400;font-size:14px;display:block}
+.n{flex:none;background:var(--top);color:#fff;border:2px solid var(--sig);border-radius:7px;min-width:34px;height:34px;display:grid;place-items:center;font-weight:800;padding:0 5px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 auto}
+aside img{width:100%;max-height:260px;object-fit:cover;border-radius:6px;display:block}
+label{display:grid;gap:4px;font-weight:600}
+label.c{display:flex;align-items:center;gap:10px;min-height:44px}label.c input{width:22px;min-height:22px;flex:none;accent-color:#c8261b}
+#msg{position:absolute;z-index:900;left:50%;bottom:34px;transform:translateX(-50%);background:var(--top);color:#fff;padding:8px 14px;border-radius:6px;display:flex;gap:12px;align-items:center;width:max-content;max-width:92%}
+#msg button{background:none;border:0;color:var(--sig)}
+#aim{position:absolute;inset:0;z-index:800;pointer-events:none}
+#aim svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#aim div{position:absolute;bottom:34px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto;justify-content:center}
+#aim span{background:var(--top);color:#fff;padding:9px 14px;border-radius:6px;font-weight:600}
+[hidden]{display:none!important}
+.lim{stroke:#7a2e8a;stroke-width:2.5;stroke-dasharray:10 5;fill:none}
+.pf{stroke:#d62828;stroke-width:4;stroke-opacity:.8;fill:none}.hit{stroke:#1f6feb;stroke-width:9;stroke-opacity:.7;fill:none}
+.eu{background:#1f6feb;border:3px solid #fff;border-radius:50%;box-shadow:0 0 5px #0008}
+#gps{position:absolute;z-index:850;right:12px;top:12px}
+.pin svg{display:block;filter:drop-shadow(0 2px 2px #0006)}.pin.on svg{transform:scale(1.3);transform-origin:50% 100%}
+.leaflet-control-attribution{font-size:13px!important;background:var(--bg)!important;color:var(--ink)}.leaflet-control-attribution a{color:light-dark(#0b5f91,#7cc0ea)}.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;background:var(--bg);color:var(--ink)}
+@media(max-width:760px){body{grid-template:auto minmax(0,1fr) minmax(0,42%)/minmax(0,1fr)}aside{border:0;border-top:1px solid var(--line)}header{padding:8px 12px}h1{font-size:19px}header p{flex:1 1 100%;font-size:14px}header form{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><h1>Contentores do lixo</h1><p id="tot">A abrir os contentores…</p>
+<form id="busca"><input id="rua" list="ruas" placeholder="Procurar rua" aria-label="Procurar rua" autocomplete="off"><datalist id="ruas"></datalist><button>Ver</button></form></header>
+<div id="mw"><div id="map"></div>
+<button id="gps" aria-pressed="false">Onde estou</button>
+<div id="aim" hidden><svg width="60" height="60"><circle cx="30" cy="30" r="17" fill="none" stroke="#16191b" stroke-width="6"/><circle cx="30" cy="30" r="17" fill="none" stroke="#ffd100" stroke-width="3"/><path d="M30 2v20M30 38v20M2 30h20M38 30h20" stroke="#16191b" stroke-width="3"/><circle cx="30" cy="30" r="3" fill="#c8261b"/></svg>
+<div><span>Põe o alvo no local</span><button class="go" id="aqui">Marcar aqui</button><button id="sair">Cancelar</button></div></div>
+<div id="msg" role="status" hidden></div></div>
+<aside id="lado"></aside>
+<script src="lib/leaflet.js"></script>
+<script type="module">
+{
+const $=i=>document.getElementById(i),lado=$('lado'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const h=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k==='class'?e.className=p[k]:k.startsWith('on')?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c.filter(x=>x!=null));return e};
+let base=[],loc={alt:{},del:[]},itens=[],ver={t:'lista'},pinos={},ruas={},linhas=[],mover=null,pfOn=false,falha='',pronto=false;
+const map=L.map('map',{zoomControl:false,minZoom:13,maxZoom:20,maxBounds:L.latLngBounds([41.458,-8.585],[41.508,-8.523])}).setView([41.4835,-8.554],14);
+L.control.zoom({zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map);
+map.attributionControl.setPrefix(false);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>'}).addTo(map);
+const pf=L.layerGroup(),hit=L.layerGroup().addTo(map);
+let tm;function msg(t,b,f){const m=$('msg');clearTimeout(tm);m.replaceChildren(h('span',{},t));if(b)m.append(h('button',{onclick:()=>{m.hidden=true;f()}},b));m.hidden=false;tm=setTimeout(()=>m.hidden=true,b?9000:4500)}
+const plural=n=>n+(n===1?' contentor':' contentores');
+const conta=i=>(i.min?'pelo menos ':'')+plural(i.qtd);
+const pin=(i,on)=>L.divIcon({className:'pin'+(on?' on':''),iconSize:[40,48],iconAnchor:[20,47],html:`<svg width="40" height="48" viewBox="0 0 40 48"><path d="M20 47 12 37H28Z" fill="#1f2426"/><path d="M5 12H35L32 38H8Z" fill="#1f2426" stroke="#ffd100" stroke-width="2.5" stroke-linejoin="round"/><path d="M2 6.500 38 4V11H2Z" fill="#ffd100" stroke="#1f2426" stroke-width="1.500"/><text x="20" y="31" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="Overpass,Arial">${Number(i.qtd)||1}${i.min?'+':''}</text></svg>`});
+function pintar(){
+  const ids=new Set(itens.map(i=>i.id));for(const k in pinos)if(!ids.has(k)){pinos[k].remove();delete pinos[k]}
+  for(const i of itens){const on=ver.id===i.id;if(!pinos[i.id])pinos[i.id]=L.marker([i.lat,i.lon],{title:i.nome,keyboard:true}).addTo(map).on('click',()=>{if($('aim').hidden)abrir(i.id)});
+    pinos[i.id].setLatLng([i.lat,i.lon]).setIcon(pin(i,on)).setZIndexOffset(on?1000:0)}
+  if(pronto){const s=itens.reduce((a,i)=>a+i.qtd,0);$('tot').textContent=itens.length?`${itens.length} ${itens.length===1?'local':'locais'}, ${itens.some(i=>i.min)?'pelo menos ':''}${plural(s)} em Carreira e Fonte Coberta`:'Ainda não há contentores marcados'}else if(falha)$('tot').textContent='Carreira e Fonte Coberta';
+}
+const foca=(i,z=17.5)=>map.setView([i.lat,i.lon],Math.max(map.getZoom(),z),{animate:!RM});
+function abrir(id){ver={t:'ver',id};const i=itens.find(x=>x.id===id);if(i)foca(i);tudo();lado.scrollTop=0}
+const co=i=>i.lat.toFixed(5)+', '+i.lon.toFixed(5);
+async function copiar(t,o){try{await navigator.clipboard.writeText(t);msg(o)}catch{msg('Não foi possível copiar neste browser.')}}
+function painel(){
+  if(ver.t==='form')return;
+  const i=ver.t==='ver'&&itens.find(x=>x.id===ver.id);
+  if(i){const q=i.lat+','+i.lon;
+    lado.replaceChildren(h('button',{onclick:()=>{ver={t:'lista'};tudo()}},'Voltar à lista'),h('h2',{},i.nome),h('p',{},conta(i)[0].toUpperCase()+conta(i).slice(1)),
+    /^[1-4]$/.test(i.foto||'')?h('figure',{style:'margin:0'},h('img',{src:'fotos/foto'+i.foto+'.jpg',alt:'Contentores em '+i.nome}),h('figcaption',{class:'m'},'Foto: Mapillary, CC BY-SA 4.0, 8 set. 2024 (recortada)')):null,
+    i.nota?h('p',{},i.nota):null,h('p',{class:'m'},co(i)),
+    h('div',{class:'row'},h('a',{class:'b go',href:'https://www.google.com/maps/dir/?api=1&destination='+q,target:'_blank',rel:'noopener'},'Ir até lá'),h('a',{class:'b',href:`https://www.openstreetmap.org/?mlat=${i.lat}&mlon=${i.lon}#map=19/${i.lat}/${i.lon}`,target:'_blank',rel:'noopener'},'Abrir no OpenStreetMap')),
+    h('div',{class:'row'},h('button',{onclick:()=>copiar(co(i),'Coordenadas copiadas')},'Copiar coordenadas'),h('button',{onclick:()=>form(i)},'Editar'),h('button',{onclick:()=>{mover=i;foca(i,18);mirar()}},'Mover'),h('button',{class:'del',onclick:()=>apagar(i)},'Apagar')));return}
+  ver={t:'lista'};
+  lado.replaceChildren(h('button',{class:'go',onclick:()=>{mover=null;if(map.getZoom()<16)map.setZoom(16);mirar()}},'Adicionar contentor'),
+    falha?h('p',{},falha):!pronto?h('p',{},'A abrir os contentores…'):itens.length?h('ol',{},...itens.map(i=>h('li',{},h('button',{onclick:()=>abrir(i.id)},h('span',{class:'n'},i.qtd+(i.min?'+':'')),h('span',{},i.nome,h('small',{},i.nota||co(i))))))):h('p',{},'Carrega em Adicionar contentor para marcar o primeiro.'),
+    h('label',{class:'c'},Object.assign(h('input',{type:'checkbox',id:'pf',onchange:e=>{pfOn=e.target.checked;pfOn?pf.addTo(map):pf.remove()}}),{checked:pfOn}),'Mostrar a vermelho as ruas ainda sem fotos'),
+    itens.length?h('button',{onclick:()=>copiar('nome;contentores;latitude;longitude;nota\n'+itens.map(i=>[i.nome,(i.min?'>=':'')+i.qtd,i.lat,i.lon,i.nota||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),'Lista copiada. Podes colar no Excel.')},'Copiar lista'):null,
+    h('button',{onclick:()=>{baixar('contentores.json',JSON.stringify(itens,null,2)+'\n','application/json');msg('Ficheiro contentores.json descarregado')}},'Descarregar lista (JSON)'),
+    muda()?h('p',{class:'m'},'Tens '+muda()+(muda()===1?' alteração guardada':' alterações guardadas')+' só neste aparelho. Para as publicar, descarrega a lista e substitui dados/contentores.json no GitHub.'):null,
+    h('p',{class:'m'},'Contentores de lixo indiferenciado. A reciclagem não está incluída.'));
+}
+const tudo=()=>{pintar();painel()};
+const mirar=()=>{if(!pronto){msg('A lista ainda não abriu.');return}$('msg').hidden=true;$('aim').hidden=false};
+$('sair').onclick=()=>{$('aim').hidden=true;mover=null};
+$('aqui').onclick=async()=>{const c=map.getCenter(),p={lat:+c.lat.toFixed(6),lon:+c.lng.toFixed(6)};$('aim').hidden=true;
+  if(mover){const m=mover;mover=null;await gravar({...m,...p},'Local movido')}else form({...p,qtd:1,nome:perto(p),nota:''})};
+function perto(p){let b=60,n='';const kx=83400,ky=111200;for(const[nm,c]of linhas)for(let j=1;j<c.length;j++){const ax=(c[j-1][1]-p.lon)*kx,ay=(c[j-1][0]-p.lat)*ky,dx=(c[j][1]-c[j-1][1])*kx,dy=(c[j][0]-c[j-1][0])*ky,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(ax+t*dx,ay+t*dy);if(d<b){b=d;n=nm}}return n}
+const ler=()=>{const m=$('f-co').value.match(/(-?\d+[.]\d+)\s*[,; ]\s*(-?\d+[.]\d+)/);return m&&{lat:+m[1],lon:+m[2]}};
+function form(i){ver={t:'form',i,id:i.id};pintar();
+  const er=h('p',{class:'del',role:'alert'});
+  lado.replaceChildren(h('h2',{},i.id?'Editar local':'Novo local'),h('form',{style:'display:grid;gap:12px',onsubmit:async e=>{e.preventDefault();const p=ler(),q=+$('f-q').value,n=$('f-n').value.trim();
+      if(!n)return er.textContent='Escreve um nome para o local.';if(!(q>=1&&q<=50&&q%1===0))return er.textContent='O número de contentores tem de ser entre 1 e 50.';
+      if(!p||p.lat<41.458||p.lat>41.508||p.lon<-8.585||p.lon>-8.523)return er.textContent='As coordenadas têm de ficar dentro do mapa, por exemplo 41.47721, -8.56174.';
+      const{id,...r}=i;await gravar({...r,id,...p,nome:n,qtd:q,min:$('f-m').checked,nota:$('f-t').value.trim()},'Guardado')}},
+    h('label',{},'Rua ou local',Object.assign(h('input',{id:'f-n',maxlength:120}),{value:i.nome||''})),
+    h('label',{},'Número de contentores',Object.assign(h('input',{id:'f-q',type:'number',min:1,max:50}),{value:i.qtd||1})),
+    h('label',{class:'c'},Object.assign(h('input',{id:'f-m',type:'checkbox'}),{checked:!!i.min}),'Pode haver mais (por confirmar)'),
+    h('label',{},'Nota',Object.assign(h('textarea',{id:'f-t',rows:2,maxlength:500}),{value:i.nota||''})),
+    h('label',{},'Coordenadas',Object.assign(h('input',{id:'f-co'}),{value:i.lat+', '+i.lon})),er,
+    h('div',{class:'row'},h('button',{class:'go'},'Guardar'),h('button',{type:'button',onclick:()=>{ver=i.id?{t:'ver',id:i.id}:{t:'lista'};tudo()}},'Cancelar'))));lado.scrollTop=0}
+const CH='mapa-contentores-v1';
+const guardaLocal=()=>localStorage.setItem(CH,JSON.stringify(loc));
+const limpo=i=>({id:String(i.id),nome:String(i.nome||'Sem nome'),lat:+i.lat,lon:+i.lon,qtd:Number(i.qtd)||1,min:!!i.min,foto:String(i.foto||''),nota:String(i.nota||''),criado:Number(i.criado)||0});
+const valido=i=>i&&i.id&&Number.isFinite(+i.lat)&&Number.isFinite(+i.lon);
+// Junta a lista publicada (dados/contentores.json) com as alterações feitas neste aparelho.
+function juntar(){const m=new Map(base.map(i=>[i.id,i]));loc.del.forEach(k=>m.delete(k));for(const k in loc.alt)m.set(k,loc.alt[k]);itens=[...m.values()].sort((a,b)=>a.criado-b.criado)}
+const muda=()=>{const b=new Map(base.map(i=>[i.id,JSON.stringify(i)]));return Object.values(loc.alt).filter(i=>b.get(i.id)!==JSON.stringify(i)).length+loc.del.filter(k=>b.has(k)).length};
+function tenta(f){const a=JSON.stringify(loc);try{f();guardaLocal();juntar();return true}catch{loc=JSON.parse(a);juntar();msg('Não ficou guardado: o browser não deixou.');return false}}
+async function gravar(i,ok){const d=limpo({...i,id:i.id||'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),criado:i.criado||Date.now()});
+  if(tenta(()=>{loc.alt[d.id]=d;loc.del=loc.del.filter(k=>k!==d.id)})){abrir(d.id);msg(ok)}}
+function apagar(i){if(tenta(()=>{delete loc.alt[i.id];if(base.some(x=>x.id===i.id))loc.del.push(i.id)})){ver={t:'lista'};tudo();msg('Local apagado','Anular',()=>gravar(i,'Local reposto'))}}
+function baixar(n,t,tipo){const u=URL.createObjectURL(new Blob([t],{type:tipo})),a=h('a',{href:u,download:n});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+let vigia=null,eu=null,halo=null;
+function pararGps(){navigator.geolocation.clearWatch(vigia);vigia=null;eu?.remove();halo?.remove();eu=halo=null;$('gps').textContent='Onde estou';$('gps').setAttribute('aria-pressed','false')}
+$('gps').onclick=()=>{if(vigia!==null)return pararGps();if(!navigator.geolocation)return msg('Este browser não tem GPS.');let um=true;$('gps').textContent='A procurar…';$('gps').setAttribute('aria-pressed','true');
+  vigia=navigator.geolocation.watchPosition(p=>{const c=[p.coords.latitude,p.coords.longitude],r=p.coords.accuracy;
+    if(!eu){halo=L.circle(c,{radius:r,interactive:false,color:'#1f6feb',weight:1,fillOpacity:.12}).addTo(map);eu=L.marker(c,{interactive:false,icon:L.divIcon({className:'eu',iconSize:[20,20]})}).addTo(map)}
+    eu.setLatLng(c);halo.setLatLng(c).setRadius(r);$('gps').textContent='Desligar GPS';
+    if(um){um=false;if(map.options.maxBounds.contains(c)){map.setView(c,18,{animate:!RM});msg('Precisão do GPS: cerca de '+Math.round(r)+' m')}else msg('Estás fora da zona do mapa.')}},
+    e=>{pararGps();msg(e.code===1?'Autoriza a localização no browser para usar o GPS.':'Não foi possível obter a tua posição.')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})};
+$('busca').onsubmit=e=>{e.preventDefault();const n=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(de|da|do|das|dos)\b/g,'').replace(/\s+/g,' ').trim(),q=n($('rua').value);if(!q)return;
+  const k=Object.keys(ruas).find(r=>n(r)===q)||Object.keys(ruas).find(r=>n(r).includes(q));if(!k)return msg('Não encontrei essa rua no OpenStreetMap.');
+  hit.clearLayers();ruas[k].forEach(c=>L.polyline(c,{className:'hit',interactive:false}).addTo(hit));map.fitBounds(L.latLngBounds(ruas[k].flat()),{maxZoom:17.5,padding:[50,50],animate:!RM});msg(k+' está marcada a azul')};
+tudo();
+fetch('dados/ruas.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(R=>{
+  for(const[k,n,c]of R){if(k==='r'){(ruas[n]??=[]).push(c);linhas.push([n,c])}else L.polyline(c,{className:k,interactive:false}).addTo(k==='pf'?pf:map)}
+  $('ruas').append(...Object.keys(ruas).sort((a,b)=>a.localeCompare(b,'pt')).map(n=>h('option',{value:n})));
+}).catch(()=>msg('A lista de ruas não carregou. Recarrega a página.'));
+try{const g=JSON.parse(localStorage.getItem(CH));if(g&&g.alt&&Array.isArray(g.del))loc={alt:Object.fromEntries(Object.values(g.alt).filter(valido).map(limpo).map(i=>[i.id,i])),del:g.del.map(String)}}catch{}
+fetch('dados/contentores.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(B=>{base=B.filter(valido).map(limpo);pronto=true;juntar();tudo();
+  if(itens.length)map.fitBounds(L.latLngBounds(itens.map(i=>[i.lat,i.lon])),{padding:[60,60],maxZoom:17,animate:false})
+}).catch(()=>{falha='Não foi possível abrir a lista de contentores. Recarrega a página.';tudo()});
+}
+</script></body></html>
